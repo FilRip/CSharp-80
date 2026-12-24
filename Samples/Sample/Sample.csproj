@@ -32,7 +32,7 @@
   </ItemGroup>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Command="$(ILCompilerPath) --printReturnCode --ignoreUnknownCil --outputFile $(TargetDir)$(TargetName).dasm $(TargetPath) --targetArchitecture $(TargetPlatform)" />
+    <Exec Command="&quot;$(ILCompilerPath)&quot; --printReturnCode --ignoreUnknownCil --outputFile &quot;$(TargetDir)$(TargetName).dasm&quot; &quot;$(TargetPath)&quot; --targetArchitecture $(TargetPlatform)" />
   </Target>
   
 </Project>

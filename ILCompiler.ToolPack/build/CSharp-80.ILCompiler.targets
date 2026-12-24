@@ -5,7 +5,7 @@
   </PropertyGroup>
   
   <Target Name="RunILCompiler" AfterTargets="Build">
-    <Exec Command="&quot;$(MSBuildThisFileDirectory)..\tools\ILCompiler.exe&quot; $(RuntimeArg) -o $(TargetDir)$(TargetName).dasm $(TargetPath)"
+    <Exec Command="&quot;$(MSBuildThisFileDirectory)..\tools\ILCompiler.exe&quot; $(RuntimeArg) -o &quot;$(TargetDir)$(TargetName).dasm&quot; &quot;$(TargetPath)&quot;"
           StandardOutputImportance="High"
           StandardErrorImportance="High" />
   </Target>
