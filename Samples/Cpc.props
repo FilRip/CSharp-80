@@ -1,0 +1,29 @@
+<Project>
+  <!-- Settings of the samples written for the Amstrad CPC (*CPC), imported by each project -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <RuntimeMetadataVersion>v4.0.30319</RuntimeMetadataVersion>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+
+    <!-- Disable .NET Core SDK libs -->
+    <NoStdLib>true</NoStdLib>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+
+    <!-- Prevent .NET Core 3+ from generating exe -->
+    <UseAppHost>false</UseAppHost>
+    <AccelerateBuildsInVisualStudio>false</AccelerateBuildsInVisualStudio>
+    <BaseOutputPath>bin\AmstradCPC</BaseOutputPath>
+  </PropertyGroup>
+
+  <Import Project="Cpc.targets" />
+
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <Exec Command="&quot;$(ILCompilerPath)&quot; --ignoreUnknownCil --outputFile &quot;$(TargetDir)$(TargetName).dasm&quot; &quot;$(TargetPath)&quot; --targetArchitecture $(TargetPlatform)" />
+  </Target>
+</Project>

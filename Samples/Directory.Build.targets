@@ -1,0 +1,4 @@
+<Project>
+  <!-- Samples common to all platforms are built for the Amstrad CPC when they are in Demo.slnx -->
+  <Import Project="Cpc.targets" Condition="'$(SolutionName)' == 'Demo' AND !$(MSBuildProjectName.EndsWith('CPC'))" />
+</Project>

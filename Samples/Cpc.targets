@@ -1,0 +1,41 @@
+<Project>
+  <!--
+    Build a sample for the Amstrad CPC, whatever the solution or the project opened.
+    The disc image is created in bin\AmstradCPC\<configuration>\<framework>\<project>.dsk
+  -->
+  <PropertyGroup>
+    <TargetPlatform>AmstradCPC</TargetPlatform>
+    <RepoRoot>$(MSBuildThisFileDirectory)..\</RepoRoot>
+    <ILCompilerProject>$(RepoRoot)ILCompiler\ILCompiler.csproj</ILCompilerProject>
+    <ILCompilerPath>$(RepoRoot)ILCompiler\bin\$(Configuration)\$(TargetFramework)\ILCompiler.exe</ILCompilerPath>
+    <CoreLibProject>$(RepoRoot)System.Private.CoreLib\System.Private.CoreLib.csproj</CoreLibProject>
+    <CoreLibPath>$(RepoRoot)System.Private.CoreLib\bin\z80-amstradcpc\$(Configuration)\System.Private.CoreLib.dll</CoreLibPath>
+  </PropertyGroup>
+
+  <!--
+    Project references would give the version of the default platform of the core library (Trs80),
+    so the compiler and the CPC version of the core library are built by the target below.
+  -->
+  <ItemGroup>
+    <ProjectReference Remove="@(ProjectReference)" />
+    <Reference Include="System.Private.CoreLib">
+      <HintPath>$(CoreLibPath)</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="BuildCSharp80" BeforeTargets="ResolveAssemblyReferences" Condition="'$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <CoreLibProperties>TargetPlatform=AmstradCPC;RuntimeIdentifier=z80-amstradcpc;BuildAllRids=false;IsInnerBuild=true;GeneratePackageOnBuild=false;OutputPath=bin\z80-amstradcpc\$(Configuration)\</CoreLibProperties>
+    </PropertyGroup>
+    <!-- The additional property makes the build see the files created by the restore -->
+    <MSBuild Projects="$(ILCompilerProject)" Targets="Restore" Properties="Configuration=$(Configuration);ForRestore=true" />
+    <MSBuild Projects="$(ILCompilerProject)" Targets="Build" Properties="Configuration=$(Configuration)" />
+    <MSBuild Projects="$(CoreLibProject)" Targets="Restore" Properties="Configuration=$(Configuration);$(CoreLibProperties);ForRestore=true" />
+    <MSBuild Projects="$(CoreLibProject)" Targets="Build" Properties="Configuration=$(Configuration);$(CoreLibProperties)" />
+  </Target>
+
+  <Target Name="ShowDiscImage" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Error Text="The disc image was not created, see the output of ILCompiler" Condition="!Exists('$(TargetDir)$(TargetName).dsk')" />
+    <Message Text="$(MSBuildProjectName) -> $(TargetDir)$(TargetName).dsk" Importance="High" />
+  </Target>
+</Project>

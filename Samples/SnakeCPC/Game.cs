@@ -1,0 +1,187 @@
+﻿using System;
+using System.Drawing;
+using System.Threading;
+
+[module: System.Runtime.CompilerServices.SkipLocalsInit]
+
+namespace Snake
+{
+    struct Game
+    {
+        enum Result
+        {
+            Win, 
+            Loss,
+            Quit
+        }
+
+        private Random _random;
+
+        private int _score;
+
+        private Game(uint randomSeed)
+        {
+            _random = new Random(randomSeed);
+            _score = 0;
+        }
+
+        private unsafe Result Run(/* ref FrameBuffer fb */)
+        {
+            const int MAX_LENGTH = 80;
+
+            var snakeXs = stackalloc int[MAX_LENGTH];
+            var snakeYs = stackalloc int[MAX_LENGTH];
+
+            // Initialise Xs & Ys to -1
+            for (int i = 0; i < MAX_LENGTH; i++)
+            {
+                snakeXs[i] = -1;
+                snakeYs[i] = -1;
+            }
+
+            const int bits = 128 * (GraphicHelper.MaxY + 1); // Use bottom line to show score
+            const int boardSize = (bits) / 32;
+            var board = stackalloc int[boardSize];
+
+            for (int i = 0; i < boardSize; i++)
+            {
+                board[i] = 0;
+            }
+
+            var startX = GraphicHelper.WrapAround((byte)_random.Next(), GraphicHelper.MaxX);
+            var startY = GraphicHelper.WrapAround((byte)_random.Next(), GraphicHelper.MaxY);
+
+            var s = new Snake(startX, startY, snakeXs, snakeYs, board, MAX_LENGTH, (Direction)(_random.Next() % 4));
+
+            MakeFood(s, out int foodX, out int foodY);
+            SetPixel(foodX, foodY, Color.White);
+            SetPixel(s.HeadX, s.HeadY, Color.White);
+
+            SetBoardItem(board, s.HeadX, s.HeadY, true);
+
+            Console.SetCursorPosition(0, Console.WindowHeight - 1);
+            Console.Write("Score: 0");
+
+            while (true)
+            {
+                if (Console.KeyAvailable)
+                {
+                    ConsoleKeyInfo ki = Console.ReadKey(true);
+                    int kc = ki.Key switch
+                    {
+                        // Cursor keys and Q on platforms whose codes differ from the TRS-80 ones
+                        ConsoleKey.DownArrow => 10,
+                        ConsoleKey.UpArrow => 91,
+                        ConsoleKey.LeftArrow => 8,
+                        ConsoleKey.RightArrow => 9,
+                        ConsoleKey.Q => 81,
+                        _ => ki.KeyChar,
+                    };
+                    switch (kc)
+                    {
+                        case 10: s.SetCourse(Direction.Down); break;
+                        case 91: s.SetCourse(Direction.Up); break;
+                        case 8: s.SetCourse(Direction.Left); break;
+                        case 9: s.SetCourse(Direction.Right); break;
+                        case 81: return Result.Quit;                     
+                    }
+                }
+
+                var oldTailX = s.TailX;
+                var oldTailY = s.TailY;
+
+                if (!s.Update())
+                {
+                    return Result.Loss;
+                }
+
+                SetPixel(oldTailX, oldTailY, Color.Black);
+                SetPixel(s.HeadX, s.HeadY, Color.White);
+
+                SetBoardItem(board, oldTailX, oldTailY, false);
+                SetBoardItem(board, s.HeadX, s.HeadY, true);
+
+                if (s.HitTest(foodX, foodY))
+                {
+                    _score++;
+                    Console.SetCursorPosition(7, Console.WindowHeight - 1);
+                    Console.Write(_score);
+
+                    if (s.Extend())
+                    {
+                        MakeFood(s, out foodX, out foodY);
+                        SetPixel(foodX, foodY, Color.White);
+                    }
+                    else
+                    {
+                        return Result.Win;
+                    }
+                }
+
+                Thread.Sleep(30);
+            }
+        }
+
+        private static void SetPixel(int x, int y, Color color)
+        {
+            x *= GraphicHelper.CellWidth;
+            y *= GraphicHelper.CellHeight;
+
+            for (int j = 0; j < GraphicHelper.CellHeight; j++)
+            {
+                for (int i = 0; i < GraphicHelper.CellWidth; i++)
+                {
+                    Graphics.SetPixel(x + i, y + j, color);
+                }
+            }
+        }
+
+        void MakeFood(in Snake snake, out int foodX, out int foodY)
+        {
+            do
+            {
+                foodX = GraphicHelper.WrapAround((byte)_random.Next(), GraphicHelper.MaxX);
+                foodY = GraphicHelper.WrapAround((byte)_random.Next(), GraphicHelper.MaxY);
+            }
+            while (snake.SnakeHit(foodX, foodY));
+        }
+
+        private static unsafe void SetBoardItem(int* board, int x, int y, bool value)
+        {
+            int bitIndex = (y * 128) + x;
+            int bitMask = 1 << bitIndex;
+
+            if (value)
+            {
+                board[bitIndex >> 5] |= bitMask;
+            }
+            else
+            {
+                board[bitIndex >> 5] &= ~bitMask;
+            }
+        }
+
+        public unsafe static void Main()
+        {
+            Console.Clear();
+
+            while (true)
+            {
+                Game g = new Game((uint)Environment.TickCount);
+                Result result = g.Run();
+
+                if (result == Result.Quit)
+                {
+                    break;
+                }
+
+                Console.SetCursorPosition((Console.WindowWidth - 6) / 2, (Console.WindowHeight / 2) - 1);
+                Console.Write(result == Result.Win ? "You win" : "You lose");
+
+                Thread.Sleep(3000);
+
+                Console.Clear();
+            }
+        }
+    }
+}

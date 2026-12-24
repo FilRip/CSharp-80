@@ -1,0 +1,8 @@
+<Project>
+  <Import Project="..\Directory.Build.props" />
+
+  <!-- Samples common to all platforms are built for the Amstrad CPC when they are in Demo.slnx -->
+  <PropertyGroup Condition="'$(SolutionName)' == 'Demo' AND !$(MSBuildProjectName.EndsWith('CPC'))">
+    <OutputPath>bin\AmstradCPC\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+</Project>

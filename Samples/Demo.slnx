@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="Hello/Hello.csproj" />
+  <Project Path="GfxDemos/GfxDemos.csproj" />
+  <Project Path="Music/Music.csproj" />
+  <Project Path="SnakeCPC/SnakeCPC.csproj" />
+  <Project Path="MinesCPC/MinesCPC.csproj" />
+  <Project Path="MatrixCPC/MatrixCPC.csproj" />
+  <Project Path="PaintCPC/PaintCPC.csproj" />
+</Solution>
