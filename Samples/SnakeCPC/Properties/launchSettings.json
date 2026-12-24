@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Caprice Forever": {
+      "commandName": "Executable",
+      "executablePath": "F:\\FilRip\\Caprice Forever NET\\CapriceForever.exe",
+      "commandLineArgs": "/DriveA=\"$(TargetDir)$(TargetName).dsk\"",
+      "workingDirectory": "$(TargetDir)"
+    }
+  }
+}

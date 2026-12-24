@@ -2,6 +2,7 @@
   <Project Path="Hello/Hello.csproj" />
   <Project Path="GfxDemos/GfxDemos.csproj" />
   <Project Path="Music/Music.csproj" />
+  <Project Path="DemoCPC/DemoCPC.csproj" />
   <Project Path="SnakeCPC/SnakeCPC.csproj" />
   <Project Path="MinesCPC/MinesCPC.csproj" />
   <Project Path="MatrixCPC/MatrixCPC.csproj" />
