@@ -31,6 +31,8 @@ namespace ILCompiler.IntegrationTests
         [TestCase(TargetArchitecture.TRS80, "cmd")]
         [TestCase(TargetArchitecture.ZXSpectrum, "tap")]
         [TestCase(TargetArchitecture.CPM, "hex")]
+        [TestCase(TargetArchitecture.AmstradCPC, "ams")]
+        [TestCase(TargetArchitecture.AmstradCPC, "dsk")]
         public void Assemble_WithTargetArchitecture_CreatesArchitectureSpecificOutputFile(TargetArchitecture targetArchitecture, string expectedOutputType)
         {
             var mockConfiguration = new Mock<IConfiguration>();

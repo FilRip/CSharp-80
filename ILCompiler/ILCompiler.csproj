@@ -19,6 +19,16 @@
   </PropertyGroup>
 
   <ItemGroup>	  
+    <None Remove="Runtime\AmstradCPC\beep.asm" />
+    <None Remove="Runtime\AmstradCPC\cls.asm" />
+    <None Remove="Runtime\AmstradCPC\firmware.asm" />
+    <None Remove="Runtime\AmstradCPC\keyavail.asm" />
+    <None Remove="Runtime\AmstradCPC\printchr.asm" />
+    <None Remove="Runtime\AmstradCPC\readline.asm" />
+    <None Remove="Runtime\AmstradCPC\setres.asm" />
+    <None Remove="Runtime\AmstradCPC\setxy.asm" />
+    <None Remove="Runtime\AmstradCPC\ticks.asm" />
+    <None Remove="Runtime\AmstradCPC\waitkey.asm" />
     <None Remove="Runtime\CallCatchHandler.asm" />	  
     <None Remove="Runtime\CPM\cls.asm" />
     <None Remove="Runtime\CPM\printchr.asm" />
@@ -192,6 +202,16 @@
     <EmbeddedResource Include="Runtime\ZXSpectrum\setxy.asm" />
     <EmbeddedResource Include="Runtime\ZXSpectrum\ticks.asm" />
     <EmbeddedResource Include="Runtime\ZXSpectrum\write.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\beep.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\cls.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\firmware.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\keyavail.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\printchr.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\readline.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\setres.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\setxy.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\ticks.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\waitkey.asm" />
   </ItemGroup>
 
   <ItemGroup>

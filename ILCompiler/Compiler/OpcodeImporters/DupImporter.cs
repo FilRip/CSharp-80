@@ -16,7 +16,7 @@ namespace ILCompiler.Compiler.OpcodeImporters
 
             // Spill to new temp
             var lclNum = importer.GrabTemp(op1.Type, op1.ExactSize);
-            var asg = new StoreLocalVariableEntry(lclNum, false, op1);
+            var asg = importer.NewTempStore(lclNum, op1);
             importer.ImportAppendTree(asg);
 
             // Push new temp twice

@@ -110,6 +110,10 @@ namespace ILCompiler
             {
                 return TargetArchitecture.CPM;
             }
+            else if (runtimeIdentifier == "z80-amstradcpc")
+            {
+                return TargetArchitecture.AmstradCPC;
+            }
             else
             {
                 throw new ArgumentException($"Unsupported runtime identifier {runtimeIdentifier}");

@@ -33,11 +33,13 @@ namespace ILCompiler.Tests.Common
             var asmFileName = Path.ChangeExtension(ilFileName, "dasm");
             var exeFileName = Path.ChangeExtension(ilFileName, createLibrary ? "dll" : "exe");
 
-            string arguments = $"-ao cim --ignoreUnknownCil false --printReturnCode false --integrationTests true --corelibPath {_corelibPath} --outputFile {asmFileName} {exeFileName} --stackStart {StackStart}";
+            // Paths are kept as separate arguments as they may contain spaces
+            List<string> arguments = [.. "-ao cim --ignoreUnknownCil false --printReturnCode false --integrationTests true".Split(' '),
+                "--corelibPath", _corelibPath, "--outputFile", asmFileName, exeFileName, "--stackStart", $"{StackStart}"];
 
             if (!string.IsNullOrWhiteSpace(optionalArguments))
             {
-                arguments += " " + optionalArguments;
+                arguments.AddRange(optionalArguments.Split(' '));
             }
 
             if (setCurrentDirectory)
@@ -48,7 +50,7 @@ namespace ILCompiler.Tests.Common
             int compiled = 0;
             try
             {
-                compiled = Program.Main(arguments.Split(' '));
+                compiled = Program.Main([.. arguments]);
             }
             catch (Exception ex)
             {

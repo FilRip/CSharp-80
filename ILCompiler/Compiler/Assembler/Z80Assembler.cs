@@ -32,7 +32,38 @@ namespace ILCompiler.Compiler.Z80Assembler
             string arguments = BuildArguments(assemblyFileName);
 
             // Assemble the specified file
-            ProcessRunner.RunProcess(zmacPath, arguments);
+            var assembled = ProcessRunner.RunProcess(zmacPath, arguments);
+
+            if (assembled && _configuration.TargetArchitecture == TargetArchitecture.AmstradCPC)
+            {
+                CreateAmstradDisk(assemblyFileName);
+            }
+        }
+
+        private static void CreateAmstradDisk(string assemblyFileName)
+        {
+            // AMSDOS uses the memory above this address while it loads the program
+            const int MaxEndAddress = 0xA67B;
+
+            var programPath = Path.ChangeExtension(assemblyFileName, "ams");
+            if (!File.Exists(programPath))
+            {
+                // Another output type was requested
+                return;
+            }
+
+            var program = File.ReadAllBytes(programPath);
+            var endAddress = AmstradDiskImage.GetEndAddress(program);
+            if (endAddress > MaxEndAddress)
+            {
+                Console.WriteLine($"Warning: program ends at {endAddress:X4}h, it can't be loaded from disc above {MaxEndAddress:X4}h");
+            }
+
+            var programName = AmstradDiskImage.GetProgramName(assemblyFileName);
+            var diskPath = Path.ChangeExtension(assemblyFileName, "dsk");
+            File.WriteAllBytes(diskPath, AmstradDiskImage.Create(programName, program));
+
+            Console.WriteLine($"Created {diskPath}, start it with RUN\"{programName}\"");
         }
 
         private string BuildArguments(string assemblyFileName)
@@ -63,9 +94,9 @@ namespace ILCompiler.Compiler.Z80Assembler
             builder.Append($"{_configuration.AssemblerArguments} --oo {string.Join(",", outputTypes)}");
             foreach (var outputPath in outputPaths)
             {
-                builder.Append($" -o {outputPath}");
+                builder.Append($" -o \"{outputPath}\"");
             }
-            builder.Append($" {Path.GetFullPath(assemblyFileName)}");
+            builder.Append($" \"{Path.GetFullPath(assemblyFileName)}\"");
             return builder.ToString();
         }
 
@@ -76,6 +107,7 @@ namespace ILCompiler.Compiler.Z80Assembler
                 TargetArchitecture.TRS80 => "cmd",
                 TargetArchitecture.ZXSpectrum => "tap",
                 TargetArchitecture.CPM => "hex",
+                TargetArchitecture.AmstradCPC => "ams",
                 _ => throw new ArgumentOutOfRangeException(nameof(targetArchitecture), $"Invalid target architecture value {targetArchitecture}"),
             };
         }

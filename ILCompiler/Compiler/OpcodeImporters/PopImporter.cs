@@ -14,7 +14,7 @@ namespace ILCompiler.Compiler.OpcodeImporters
 
             // Need to spill result removed from stack to a temp that will never be used
             var localNumber = importer.GrabTemp(op1.Type, op1.ExactSize);
-            StackEntry store = new StoreLocalVariableEntry(localNumber, false, op1);
+            StackEntry store = importer.NewTempStore(localNumber, op1);
             importer.ImportAppendTree(store);
 
             return true;

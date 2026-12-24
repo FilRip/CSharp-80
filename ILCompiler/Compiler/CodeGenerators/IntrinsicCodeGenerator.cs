@@ -42,6 +42,12 @@ namespace ILCompiler.Compiler.CodeGenerators
                         context.InstructionsBuilder.Ld(A, 255);
                         context.InstructionsBuilder.Ld(__[23692], A);
                     }
+                    else if (context.Configuration.TargetArchitecture == TargetArchitecture.AmstradCPC)
+                    {
+                        context.InstructionsBuilder.Pop(HL);    // chars are stored on stack as int32 so remove MSW
+                        context.InstructionsBuilder.Ld(A, L); // Load low byte of argument 1 into A
+                        context.InstructionsBuilder.Call("PRINTCHR"); // Firmware can't be called directly, see AmstradCPC runtime
+                    }
                     break;
 
                 case "Exit":

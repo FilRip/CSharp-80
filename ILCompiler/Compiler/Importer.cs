@@ -249,7 +249,7 @@ namespace ILCompiler.Compiler
         {
             tempNumber = tempNumber ?? GrabTemp(entry.Type, entry.ExactSize);
 
-            var node = new StoreLocalVariableEntry(tempNumber.Value, false, entry);
+            var node = NewTempStore(tempNumber.Value, entry);
             ImportAppendTree(node);
 
             return new LocalVariableEntry(tempNumber.Value, entry.Type, entry.ExactSize);

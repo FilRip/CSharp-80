@@ -5,5 +5,6 @@
         TRS80 = 0,
         CPM = 1,
         ZXSpectrum = 2,
+        AmstradCPC = 3,
     }
 }

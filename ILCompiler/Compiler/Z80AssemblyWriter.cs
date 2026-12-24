@@ -42,6 +42,7 @@ namespace ILCompiler.Compiler
                 TargetArchitecture.TRS80 => 0x5200,
                 TargetArchitecture.CPM => 0x100,
                 TargetArchitecture.ZXSpectrum => 0x5CCB,
+                TargetArchitecture.AmstradCPC => 0x100,
                 _ => throw new ArgumentException("Invalid target architecture value"),
             };
         }
@@ -69,6 +70,13 @@ namespace ILCompiler.Compiler
             // Relocate the stack
             RelocateStack(instructionsBuilder);
 
+            if (_configuration.TargetArchitecture == TargetArchitecture.AmstradCPC && !_configuration.IntegrationTests)
+            {
+                // Share interrupts and alternate registers with the firmware
+                instructionsBuilder.Call("CPCINIT");
+                _calls.Add("CPCINIT");
+            }
+
             // Start the program
             instructionsBuilder.Jp("START");
 
@@ -92,6 +100,12 @@ namespace ILCompiler.Compiler
                     // No point exiting so just loop forever
                     instructionsBuilder.Label("EXITLOOP");
                     instructionsBuilder.Jp("EXITLOOP");
+                }
+                else if (_configuration.TargetArchitecture == TargetArchitecture.AmstradCPC)
+                {
+                    // BASIC is gone, so wait for a key then reset
+                    instructionsBuilder.Jp("CPCEXIT");
+                    _calls.Add("CPCEXIT");
                 }
                 else
                 {
@@ -168,6 +182,11 @@ namespace ILCompiler.Compiler
                     instructionsBuilder.Ld(HL, __[0x40B1]); // Get MEMSIZ value
                     instructionsBuilder.Ld(SP, HL);
                 }
+                else if (_configuration.TargetArchitecture == TargetArchitecture.AmstradCPC)
+                {
+                    // Memory of the firmware starts here. AMSDOS and BASIC are not active when a binary is run.
+                    instructionsBuilder.Ld(SP, 0xb100);
+                }
                 else
                 {
                     instructionsBuilder.Ld(SP, 0xa000);
@@ -208,9 +227,9 @@ namespace ILCompiler.Compiler
             }
             else
             {
-                if (_configuration.TargetArchitecture == TargetArchitecture.ZXSpectrum)
+                if (_configuration.TargetArchitecture == TargetArchitecture.ZXSpectrum || _configuration.TargetArchitecture == TargetArchitecture.AmstradCPC)
                 {
-                    // Remove return value as not supported on ZX spectrum
+                    // Remove return value as not supported on ZX spectrum and Amstrad CPC
                     instructionsBuilder.Pop(BC);
                     instructionsBuilder.Pop(DE);
                 }

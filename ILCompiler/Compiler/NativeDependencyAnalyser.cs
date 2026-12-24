@@ -128,6 +128,7 @@ namespace ILCompiler.Compiler
                 if (resourceName.StartsWith("ILCompiler.Runtime.TRS80") && _configuration.TargetArchitecture != TargetArchitecture.TRS80) continue;
                 if (resourceName.StartsWith("ILCompiler.Runtime.CPM") && _configuration.TargetArchitecture != TargetArchitecture.CPM) continue;
                 if (resourceName.StartsWith("ILCompiler.Runtime.ZXSpectrum") && _configuration.TargetArchitecture != TargetArchitecture.ZXSpectrum) continue;
+                if (resourceName.StartsWith("ILCompiler.Runtime.AmstradCPC") && _configuration.TargetArchitecture != TargetArchitecture.AmstradCPC) continue;
 
                 filteredResourceNames.Add(resourceName);
             }

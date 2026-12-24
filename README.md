@@ -4,7 +4,7 @@
 
 This repo contains a .NET ahead of time compiler targetting the Z80 8-bit microprocessor. The compiler converts managed .NET assemblies into Z80 assembly language 
 which is subsequently assembled using the [zmac](http://48k.ca/zmac.html) assembler. To learn more about CSharp-80, see the
-[intro document](Documentation/intro-to-csharp-80.md). Currently there is support for the Trs-80, ZX Spectrum and CPM platforms.
+[intro document](Documentation/intro-to-csharp-80.md). Currently there is support for the Trs-80, ZX Spectrum, CPM and Amstrad CPC platforms.
 
 ## How to use
 
@@ -26,14 +26,15 @@ Or use the project template in Visual Studio:
 
 
 Build it, if necessary specifying the runtime identifier, if no runtime identifier is specfied it will build for Trs80. 
-Valid runtime identifiers are z80-trs80, z80-zxspectrum and z80-cpm.
+Valid runtime identifiers are z80-trs80, z80-zxspectrum, z80-cpm and z80-amstradcpc.
 
 ```sh
 dotnet build -r z80-trs80
 ```
 
 At this point you will be able to see the z80 assembly in the Hello.lst file. The binary file format depends on the target platform, for Trs80 it's a cmd file,
-for the ZX Spectrum it's a tap file, and for CPM it's a hex file.
+for the ZX Spectrum it's a tap file, for CPM it's a hex file, and for the Amstrad CPC it's a dsk disc image
+(see [Amstrad CPC](Documentation/amstrad-cpc.md)).
 You will need to use either real hardware or an appropriate emulator to run the binary file.
 For Trs80 I recommend using [trs80gp](http://48k.ca/trs80gp.html) which you can simply pass the cmd file to as a parameter:
 
@@ -63,6 +64,7 @@ You can try the sample applications out online directly here:
   - TRS-80 Model I/III
   - ZX Spectrum
   - CPM 
+  - Amstrad CPC 464/664/6128
 * Compile the [C# Snake game](https://github.com/MichalStrehovsky/SeeSharpSnake) with minimal modifications
 * Have a range of sample applications for classic 8-bit computer programs
 * Learn more about AOT and the C# runtime

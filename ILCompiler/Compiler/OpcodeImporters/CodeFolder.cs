@@ -62,8 +62,9 @@ namespace ILCompiler.Compiler.OpcodeImporters
             {
                 return op;
             }
-            if (tree.Operation == Operation.Div && value == 1)
+            if (tree.Operation == Operation.Div && tree.Op1 == op && value == 1)
             {
+                // Dividing something by one is a no-op, but not dividing one by something
                 return op;
             }
             if (tree.Operation == Operation.Sub && tree.Op1 == op && value == 0)

@@ -18,7 +18,7 @@ jobs:
   build:
     strategy:
       matrix:
-        platform: [Trs80,ZXSpectrum,CPM]
+        platform: [Trs80,ZXSpectrum,CPM,AmstradCPC]
       fail-fast: false
     name: Build, Test and Analyze for ${{ matrix.platform }} 
     runs-on: windows-2025-vs2026
@@ -151,6 +151,13 @@ jobs:
         with:
           name: samples-${{ matrix.platform }}
           path: Samples/**/*.hex
+
+      - name: Upload .dsk files for amstrad cpc platform if they exist
+        if: matrix.platform == 'AmstradCPC'
+        uses: actions/upload-artifact@v4
+        with:
+          name: samples-${{ matrix.platform }}
+          path: Samples/**/*.dsk
 
       - name: Upload nuget packages if they exist
         if: matrix.platform == 'Trs80' && always()

@@ -31,7 +31,7 @@
     <PackageId>CSharp-80.CoreLib</PackageId>
     <PackageOutputPath>../nupkg</PackageOutputPath>
 
-    <RuntimeIdentifiers>z80-trs80;z80-zxspectrum;z80-cpm</RuntimeIdentifiers>
+    <RuntimeIdentifiers>z80-trs80;z80-zxspectrum;z80-cpm;z80-amstradcpc</RuntimeIdentifiers>
   </PropertyGroup>
 
   <!-- Take full control over which .cs files are compiled and in what order -->
@@ -59,6 +59,9 @@
     </CoreLibRid>
     <CoreLibRid Include="z80-cpm">
       <TargetPlatform>CPM</TargetPlatform>
+    </CoreLibRid>
+    <CoreLibRid Include="z80-amstradcpc">
+      <TargetPlatform>AmstradCPC</TargetPlatform>
     </CoreLibRid>
   </ItemGroup>
 
@@ -93,6 +96,11 @@
         <PackagePath>runtimes/z80-cpm/lib/$(TargetFramework)/</PackagePath>
         <Pack>true</Pack>
       </_RidAsset>
+      <!-- z80-amstradcpc -->
+      <_RidAsset Include="bin\z80-amstradcpc\$(Configuration)\System.Private.CoreLib.dll">
+        <PackagePath>runtimes/z80-amstradcpc/lib/$(TargetFramework)/</PackagePath>
+        <Pack>true</Pack>
+      </_RidAsset>
     </ItemGroup>
     <Message Text="Including RID-specific CoreLib assets in NuGet package" Importance="High" />
   </Target>
@@ -117,6 +125,12 @@
       <PackagePath>runtimes/z80-cpm/lib/$(TargetFramework)/</PackagePath>
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Content>
+    <!-- z80-amstradcpc -->
+    <Content Include="bin\z80-amstradcpc\$(Configuration)\System.Private.CoreLib.dll">
+      <Pack>true</Pack>
+      <PackagePath>runtimes/z80-amstradcpc/lib/$(TargetFramework)/</PackagePath>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>
@@ -125,6 +139,7 @@
 	  <Compile Remove="**/*.ZXSpectrum.cs*" Condition="'$(TargetPlatform)' != 'ZXSpectrum'" />
 	  <Compile Remove="**/*.Trs80.cs*" Condition="'$(TargetPlatform)' != 'Trs80'" />
 	  <Compile Remove="**/*.CPM.cs*" Condition="'$(TargetPlatform)' != 'CPM'" />
+	  <Compile Remove="**/*.AmstradCPC.cs*" Condition="'$(TargetPlatform)' != 'AmstradCPC'" />
 
   </ItemGroup>
 	

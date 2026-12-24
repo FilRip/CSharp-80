@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <Description>.NET for Z80 retro computers including the TRS80, ZX Spectrum and CPM</Description>
+    <Description>.NET for Z80 retro computers including the TRS80, ZX Spectrum, CPM and Amstrad CPC</Description>
     <Authors>Colin Taylor</Authors>
     <Copyright>Copyright (c) Colin Taylor 2026</Copyright>
     <PackageProjectUrl>https://github.com/drcjt/CSharp-80</PackageProjectUrl>
