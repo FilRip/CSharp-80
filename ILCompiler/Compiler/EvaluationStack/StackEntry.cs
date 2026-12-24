@@ -33,6 +33,7 @@ namespace ILCompiler.Compiler.EvaluationStack
 
         Lsh,
         Rsh,
+        Rsh_Un,
     }
 
     // StackEntry and subclasses represent the tree oriented high level intermediate representation

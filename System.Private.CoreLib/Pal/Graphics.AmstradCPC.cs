@@ -19,6 +19,7 @@ namespace System.Drawing
         [DllImport(Libraries.Runtime, EntryPoint = "SETRES")]
         public static extern void SetPixel(int x, int y, Color color = Color.White);
 
+        // For screen mode 1, see Amstrad.Cpc for the other modes
         // TODO: These are not part of standard MS Graphics class
         public const int ScreenWidth = 319;
         public const int ScreenHeight = 199;

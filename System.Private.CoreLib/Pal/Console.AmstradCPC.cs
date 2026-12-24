@@ -82,9 +82,8 @@ namespace System
             return new ConsoleKeyInfo((char)c, (ConsoleKey)key, false, false, false);
         }
 
-        // Screen mode 1
         public static int WindowHeight { get { return 25; } }
-        public static int WindowWidth { get { return 40; } }
+        public static int WindowWidth { get { return Amstrad.Cpc.Columns; } }
 
         [DllImport(Libraries.Runtime, EntryPoint = "Beep")]
         private static extern void InternalBeep(int tonePeriod, int durationInHundredths);

@@ -31,6 +31,7 @@ namespace ILCompiler.Compiler.Lowerings
 
                 case Operation.Lsh:
                 case Operation.Rsh:
+                case Operation.Rsh_Un:
                     LowerShift(entry);
                     break;
 
@@ -65,7 +66,7 @@ namespace ILCompiler.Compiler.Lowerings
             {
                 if (MathHelpers.IsPow2(divisor.Value))
                 {
-                    div.Operation = Operation.Rsh;
+                    div.Operation = Operation.Rsh_Un;
                     divisor.Value = MathHelpers.GetLog2(divisor.Value);
 
                     return div;

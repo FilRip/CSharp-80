@@ -29,6 +29,7 @@
 
         Lsh,
         Rsh,
+        Rsh_Un,
 
         InitVal,
 

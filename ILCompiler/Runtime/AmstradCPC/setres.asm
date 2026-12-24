@@ -1,5 +1,5 @@
-; Set the pen (0 to 3) of a pixel of the 320 x 200 mode 1 screen, (0, 0) is top left.
-; Pixels out of the screen are ignored.
+; Set the pen of a pixel, (0, 0) is top left.
+; Works in all screen modes. Pixels out of the screen are ignored.
 SETRES:
 	EXX
 	POP HL		; SAVE RETURN ADDRESS
@@ -18,85 +18,47 @@ SETRES:
 	PUSH HL		; push return address
 	EXX
 
-	LD A, D		; 0 <= y < 200
-	OR A
-	RET NZ
-	LD A, E
-	CP 200
+	PUSH BC
+	CALL PIXADDR
+	POP BC
 	RET NC
 
-	LD A, H		; 0 <= x < 320
-	CP 2
-	RET NC
-	OR A
-	JR Z, SETRES1
-	LD A, L
-	CP 64
-	RET NC
+	; Spread the bits of the pen as for the leftmost pixel of a byte in mode 0,
+	; the other modes use the first ones of these bits
+	LD A, C
+	LD C, 0
+	RRCA
+	JR NC, SETRES1
+	SET 7, C
 SETRES1:
-
-	LD A, L
-	AND 3
-	LD B, A		; B = pixel in the byte
-
-	SRL H
-	RR L
-	SRL L		; HL = x / 4
-
-	LD A, E		; Line in the character row * 0800H
-	AND 7
-	RLCA
-	RLCA
-	RLCA
-	PUSH AF
-
-	LD A, E		; DE = (y / 8) * 80 + x / 4
-	AND 0F8H
-	LD E, A
-	LD D, 0
-	EX DE, HL
-	ADD HL, HL
-	PUSH HL
-	ADD HL, HL
-	ADD HL, HL
-	ADD HL, DE
-	POP DE
-	ADD HL, DE
-	EX DE, HL
-
-	LD IY, 0BC0BH		; SCR GET LOCATION: A = screen base, HL = offset due to scrolling
-	CALL FWCALL
-
-	ADD HL, DE
-	LD D, A
-	LD A, H
-	AND 7
-	OR D
-	LD H, A
-	POP AF
-	ADD A, H
-	LD H, A		; HL = address of the byte
-
-	LD DE, 8800H		; D = mask of the pixel, E = its colour
-	BIT 0, C
-	JR Z, SETRES2
-	SET 7, E
+	RRCA
+	JR NC, SETRES2
+	SET 3, C
 SETRES2:
-	BIT 1, C
-	JR Z, SETRES3
-	SET 3, E
+	RRCA
+	JR NC, SETRES3
+	SET 5, C
 SETRES3:
-	INC B
-	JR SETRES5
+	RRCA
+	JR NC, SETRES4
+	SET 1, C
 SETRES4:
-	SRL D
-	SRL E
+	LD A, C
+	AND D
+	LD C, A		; C = colour of the leftmost pixel, D = its mask
+
+	INC E
+	JR SETRES6
 SETRES5:
-	DJNZ SETRES4
+	SRL D
+	SRL C
+SETRES6:
+	DEC E
+	JR NZ, SETRES5
 
 	LD A, D
 	CPL
 	AND (HL)
-	OR E
+	OR C
 	LD (HL), A
 	RET

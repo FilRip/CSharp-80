@@ -13,6 +13,7 @@ namespace ILCompiler.Compiler.OpcodeImporters
             {
                 case ILOpcode.shl:
                 case ILOpcode.shr:
+                case ILOpcode.shr_un:
                     shiftOp = Operation.Lsh + (instruction.Opcode - ILOpcode.shl);
                     break;
 

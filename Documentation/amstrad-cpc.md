@@ -46,13 +46,45 @@ What is supported
 
 Class | Notes
 ----- | -----
-`Console` | 40 x 25 characters (mode 1). Other control codes than `\n` are sent as is to the firmware
+`Console` | 40 x 25 characters in mode 1, which is the default mode. Other control codes than `\n` are sent as is to the firmware
 `Console.ReadKey` | Waits for a key. Cursor keys, DEL (`Backspace`), ESC and CLR have a `ConsoleKey`
 `Console.Beep` | Channel A of the sound chip, returns at the end of the tone
-`Graphics` | 320 x 200 pixels, 4 colors: `Black` (the blue background), `White` (the yellow text), `Cyan` and `Red`
+`Graphics` | In mode 1, 320 x 200 pixels, 4 colors: `Black` (the blue background), `White` (the yellow text), `Cyan` and `Red`
 `Environment.TickCount`, `Thread.Sleep` | Accurate to 1/300 s
 `DateTime.Now` | Time since the start of the program, there is no real time clock
 `File` | Not supported
+
+The Amstrad.Cpc class
+---------------------
+
+This static class gives access to what is specific to the CPC:
+
+```csharp
+using Amstrad;
+
+Cpc.Mode = 0;
+Cpc.SetInk(1, CpcColor.BrightYellow);
+Cpc.SetBorder(CpcColor.Black);
+Cpc.FillRectangle(10, 20, 50, 30, 1);
+```
+
+Members | Use
+------- | ---
+`Mode`, `ScreenWidth`, `Columns` | Screen mode 0, 1 or 2 and its size
+`SetInk`, `SetBorder`, `SetFlashing` | Colors, among the 27 of `CpcColor`, that can flash
+`WaitVSync` | Wait for the next frame
+`Scroll` | Scroll the whole screen by a line of characters
+`SetPixel`, `GetPixel`, `FillRectangle` | Graphics with pens instead of `Color`. The methods of `Graphics` also work in all modes
+`SetPen`, `SetPaper`, `SetTransparent`, `SetWindow` | Text of the `Console`
+`DefineCharacter` | Change the shape of the characters 240 to 255
+`IsKeyDown`, `ClearKeys`, `Joystick1`, `Joystick2` | State of the keys and joysticks at this moment
+`PlaySound`, `StopSounds`, `DefineVolumeEnvelope`, `DefineToneEnvelope` | Sounds on 3 channels, played while the program continues
+`Model` | 464, 664 or 6128
+`CallFirmware`, `In`, `Out` | Direct access to the firmware and the hardware
+
+`IsKeyDown` does not remove the key from the ones that `Console.ReadKey` returns, use `ClearKeys` before it.
+
+See the [DemoCPC](../Samples/DemoCPC/Program.cs) sample.
 
 Memory
 ------
@@ -61,7 +93,8 @@ Address | Use
 ------- | ---
 0000 - 003F | Firmware, the address at 0039 is replaced
 0100 | Program, followed by the heap
-B0FF | Stack, growing down. Can be changed with `--stackStart`, it must stay between 4000 and BFFF
+B07F | Stack, growing down. Can be changed with `--stackStart`, it must stay between 4000 and BFFF
+B080 - B0FF | Shape of the characters changed with `Cpc.DefineCharacter`
 B100 - BFFF | Firmware
 C000 - FFFF | Screen
 

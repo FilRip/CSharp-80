@@ -22,6 +22,11 @@
     <None Remove="Runtime\AmstradCPC\beep.asm" />
     <None Remove="Runtime\AmstradCPC\cls.asm" />
     <None Remove="Runtime\AmstradCPC\firmware.asm" />
+    <None Remove="Runtime\AmstradCPC\fwregs.asm" />
+    <None Remove="Runtime\AmstradCPC\fwregsptr.asm" />
+    <None Remove="Runtime\AmstradCPC\getres.asm" />
+    <None Remove="Runtime\AmstradCPC\pixaddr.asm" />
+    <None Remove="Runtime\AmstradCPC\ports.asm" />
     <None Remove="Runtime\AmstradCPC\keyavail.asm" />
     <None Remove="Runtime\AmstradCPC\printchr.asm" />
     <None Remove="Runtime\AmstradCPC\readline.asm" />
@@ -65,6 +70,7 @@
     <None Remove="Runtime\i_rem.asm" />
     <None Remove="Runtime\i_rem_un.asm" />
     <None Remove="Runtime\i_rsh.asm" />
+    <None Remove="Runtime\i_rsh_un.asm" />
     <None Remove="Runtime\i_rsh16.asm" />
     <None Remove="Runtime\i_sub.asm" />
     <None Remove="Runtime\i_sub16.asm" />
@@ -163,6 +169,7 @@
     <EmbeddedResource Include="Runtime\i_mul16.asm" />
     <EmbeddedResource Include="Runtime\i_rsh16.asm" />
     <EmbeddedResource Include="Runtime\i_rsh.asm" />
+    <EmbeddedResource Include="Runtime\i_rsh_un.asm" />
     <EmbeddedResource Include="Runtime\TRS80\delay.asm" />
     <EmbeddedResource Include="Runtime\TRS80\keyavail.asm" />
     <EmbeddedResource Include="Runtime\TRS80\fastsetres.asm" />
@@ -205,6 +212,11 @@
     <EmbeddedResource Include="Runtime\AmstradCPC\beep.asm" />
     <EmbeddedResource Include="Runtime\AmstradCPC\cls.asm" />
     <EmbeddedResource Include="Runtime\AmstradCPC\firmware.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\fwregs.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\fwregsptr.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\getres.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\pixaddr.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\ports.asm" />
     <EmbeddedResource Include="Runtime\AmstradCPC\keyavail.asm" />
     <EmbeddedResource Include="Runtime\AmstradCPC\printchr.asm" />
     <EmbeddedResource Include="Runtime\AmstradCPC\readline.asm" />

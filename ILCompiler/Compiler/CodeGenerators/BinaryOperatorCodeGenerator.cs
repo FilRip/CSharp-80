@@ -21,6 +21,7 @@ namespace ILCompiler.Compiler.CodeGenerators
             { Tuple.Create(Operation.And, VarType.Int), "i_and" },
             { Tuple.Create(Operation.Lsh, VarType.Int), "i_lsh" },
             { Tuple.Create(Operation.Rsh, VarType.Int), "i_rsh" },
+            { Tuple.Create(Operation.Rsh_Un, VarType.Int), "i_rsh_un" },
 
             { Tuple.Create(Operation.Add, VarType.Ptr), "i_add16" },
             { Tuple.Create(Operation.Sub, VarType.Ptr), "i_sub16" },
@@ -34,7 +35,7 @@ namespace ILCompiler.Compiler.CodeGenerators
         };
 
         private static bool IsAddOrSub(BinaryOperator op) => op.Operation == Operation.Add || op.Operation == Operation.Sub;
-        private static bool IsShift(BinaryOperator op) => op.Operation == Operation.Lsh || op.Operation == Operation.Rsh;
+        private static bool IsShift(BinaryOperator op) => op.Operation == Operation.Lsh || op.Operation == Operation.Rsh || op.Operation == Operation.Rsh_Un;
         public static void GenerateCode(BinaryOperator entry, CodeGeneratorContext context)
         {
             Debug.Assert(!entry.IsComparison);
@@ -106,7 +107,8 @@ namespace ILCompiler.Compiler.CodeGenerators
             switch (entry.Operation)
             {
                 case Operation.Lsh: GenerateContainedIntLeftShift(entry, context); break;
-                case Operation.Rsh: GenerateContainedIntRightShift(entry, context); break;
+                case Operation.Rsh:
+                case Operation.Rsh_Un: GenerateContainedIntRightShift(entry, context); break;
                 default: throw new InvalidOperationException();
             };
         }
@@ -157,14 +159,30 @@ namespace ILCompiler.Compiler.CodeGenerators
         private static void GenerateContainedIntRightShift(BinaryOperator entry, CodeGeneratorContext context)
         {
             int value = entry.Op2.As<Int32ConstantEntry>().Value;
+            bool signed = entry.Operation == Operation.Rsh;
 
             context.InstructionsBuilder.Pop(HL);
             context.InstructionsBuilder.Pop(DE);
 
+            if (signed && value != 1)
+            {
+                // Bits coming from the left are copies of the sign
+                context.InstructionsBuilder.Ld(A, D);
+                context.InstructionsBuilder.Rla();
+                context.InstructionsBuilder.Sbc(A, A);
+            }
+
             if (value == 1)
             {
                 context.InstructionsBuilder.Ld(A, E);
-                context.InstructionsBuilder.Sra(D);
+                if (signed)
+                {
+                    context.InstructionsBuilder.Sra(D);
+                }
+                else
+                {
+                    context.InstructionsBuilder.Srl(D);
+                }
                 context.InstructionsBuilder.Rra();
                 context.InstructionsBuilder.Rr(H);
                 context.InstructionsBuilder.Rr(L);
@@ -175,13 +193,28 @@ namespace ILCompiler.Compiler.CodeGenerators
                 context.InstructionsBuilder.Ld(L, H);
                 context.InstructionsBuilder.Ld(H, E);
                 context.InstructionsBuilder.Ld(E, D);
-                context.InstructionsBuilder.Ld(D, 0);
+                if (signed)
+                {
+                    context.InstructionsBuilder.Ld(D, A);
+                }
+                else
+                {
+                    context.InstructionsBuilder.Ld(D, 0);
+                }
             }
             else if (value == 16)
             {
                 context.InstructionsBuilder.Ld(H, D);
                 context.InstructionsBuilder.Ld(L, E);
-                context.InstructionsBuilder.Ld(DE, 0);
+                if (signed)
+                {
+                    context.InstructionsBuilder.Ld(D, A);
+                    context.InstructionsBuilder.Ld(E, A);
+                }
+                else
+                {
+                    context.InstructionsBuilder.Ld(DE, 0);
+                }
             }
             else if (value > 31)
             {

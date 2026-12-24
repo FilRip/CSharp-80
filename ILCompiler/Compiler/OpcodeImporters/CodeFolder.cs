@@ -178,6 +178,10 @@ namespace ILCompiler.Compiler.OpcodeImporters
                     i1 >>= (i2 & 0x1F);
                     break;
 
+                case Operation.Rsh_Un:
+                    i1 >>>= (i2 & 0x1F);
+                    break;
+
                 case Operation.Or:
                     i1 |= i2;
                     break;

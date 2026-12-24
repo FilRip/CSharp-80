@@ -184,8 +184,9 @@ namespace ILCompiler.Compiler
                 }
                 else if (_configuration.TargetArchitecture == TargetArchitecture.AmstradCPC)
                 {
-                    // Memory of the firmware starts here. AMSDOS and BASIC are not active when a binary is run.
-                    instructionsBuilder.Ld(SP, 0xb100);
+                    // Memory of the firmware starts at B100, preceded by the 16 characters that can be redefined.
+                    // AMSDOS and BASIC are not active when a binary is run.
+                    instructionsBuilder.Ld(SP, 0xb080);
                 }
                 else
                 {
