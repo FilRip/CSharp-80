@@ -32,7 +32,7 @@ namespace DemoCPC
 
             Cpc.SetPen(15);
             Console.SetCursorPosition(2, 1);
-            Console.Write("C# on a CPC ");
+            Console.Write("C# on a CPC");
             Console.Write(Cpc.Model);
 
             Cpc.SetTransparent(true);
@@ -137,16 +137,22 @@ namespace DemoCPC
 
             while (!Cpc.IsKeyDown(CpcKey.Esc) && score < StarCount)
             {
-                var joystick = Cpc.Joystick1;
+                CpcJoystick joystick = Cpc.Joystick1;
                 int newX = x;
                 int newY = y;
-                if ((joystick & CpcJoystick.Left) != 0 || Cpc.IsKeyDown(CpcKey.Left)) newX--;
-                if ((joystick & CpcJoystick.Right) != 0 || Cpc.IsKeyDown(CpcKey.Right)) newX++;
-                if ((joystick & CpcJoystick.Up) != 0 || Cpc.IsKeyDown(CpcKey.Up)) newY--;
-                if ((joystick & CpcJoystick.Down) != 0 || Cpc.IsKeyDown(CpcKey.Down)) newY++;
+                if ((joystick & CpcJoystick.Left) != 0 || Cpc.IsKeyDown(CpcKey.Left))
+                    newX--;
+                if ((joystick & CpcJoystick.Right) != 0 || Cpc.IsKeyDown(CpcKey.Right))
+                    newX++;
+                if ((joystick & CpcJoystick.Up) != 0 || Cpc.IsKeyDown(CpcKey.Up))
+                    newY--;
+                if ((joystick & CpcJoystick.Down) != 0 || Cpc.IsKeyDown(CpcKey.Down))
+                    newY++;
 
-                if (newX < 0 || newX > 39) newX = x;
-                if (newY < 1 || newY > 24) newY = y;
+                if (newX < 0 || newX > 39)
+                    newX = x;
+                if (newY < 1 || newY > 24)
+                    newY = y;
 
                 Cpc.WaitVSync();
                 if (newX != x || newY != y)

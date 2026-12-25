@@ -22,7 +22,7 @@ namespace Paint
             {
                 if (Console.KeyAvailable)
                 {
-                    var cki = Console.ReadKey(true);
+                    ConsoleKeyInfo cki = Console.ReadKey(true);
 
                     int keyChar = cki.Key switch
                     {

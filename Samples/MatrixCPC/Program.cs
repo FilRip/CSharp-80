@@ -29,7 +29,7 @@ namespace Matrix
         const char LeadingCharacter = (char)0x8f;
         const char Blank = ' ';
 
-        private static readonly Random _random = new Random(); // NOSONAR
+        private static readonly Random _random = new(); // NOSONAR
 
         public unsafe static void Main()
         {
@@ -38,13 +38,13 @@ namespace Matrix
 
             Console.Clear();
 
-            var quit = false;
+            bool quit = false;
             while (!quit)
             {
                 // Quit if user presses Q
                 if (Console.KeyAvailable)
                 {
-                    var cki = Console.ReadKey(true);
+                    ConsoleKeyInfo cki = Console.ReadKey(true);
                     quit = cki.Key == ConsoleKey.Q;
                 }
 
@@ -55,7 +55,8 @@ namespace Matrix
                 {
                     switch (rainColumns[(int)pcol].State)
                     {
-                        case RainState.None: continue;
+                        case RainState.None:
+                            continue;
                         case RainState.Raining:
                             Rain(rainColumns, (int)pcol);
                             break;
@@ -88,7 +89,7 @@ namespace Matrix
         {
             for (int i = 0; i < rainColumns[col].Speed; i++)
             {
-                var row = rainColumns[col].Row;
+                int row = rainColumns[col].Row;
                 WriteAtCursorPosition(col, row, RandomChar());
 
                 row++;
@@ -109,7 +110,7 @@ namespace Matrix
 
         private static void PickColumnToRain(RainColumn* rainColumns)
         {
-            var column = _random.Next(Width);
+            int column = _random.Next(Width);
             if (rainColumns[column].State == RainState.None)
             {
                 rainColumns[column].State = RainState.Raining;

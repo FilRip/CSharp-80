@@ -46,15 +46,15 @@ namespace GfxDemos
         {
             Console.Clear();
 
-            Random random = new Random(); // NOSONAR
+            Random random = new(); // NOSONAR
 
             for (int i = 0; i < 10; i++)
             {
-                var x = random.Next(Graphics.ScreenWidth);
-                var y = random.Next(Graphics.ScreenHeight);
+                int x = random.Next(Graphics.ScreenWidth);
+                int y = random.Next(Graphics.ScreenHeight);
 
-                var width = random.Next(Graphics.ScreenWidth) % (Graphics.ScreenWidth - x);
-                var height = random.Next(Graphics.ScreenHeight) % (Graphics.ScreenHeight - y);
+                int width = random.Next(Graphics.ScreenWidth) % (Graphics.ScreenWidth - x);
+                int height = random.Next(Graphics.ScreenHeight) % (Graphics.ScreenHeight - y);
 
                 Graphics.DrawEllipse(Pens.White, x, y, width, height);
             }
@@ -64,7 +64,7 @@ namespace GfxDemos
         {
             Console.Clear();
 
-            Random random = new Random(); // NOSONAR
+            Random random = new(); // NOSONAR
 
             for (int i = 0; i < 50; i++)
             {
@@ -76,7 +76,7 @@ namespace GfxDemos
         {
             Console.Clear();
 
-            Random random = new Random(); // NOSONAR
+            Random random = new(); // NOSONAR
 
             int centerX = Graphics.ScreenWidth / 2;
             int centerY = Graphics.ScreenHeight / 2;

@@ -23,6 +23,20 @@ CPCINIT:
 	OUT (C), A
 
 	EI
+
+	LD HL, 72 * 256 + 240	; The directions of the joystick give the same characters as the
+CPCINIT1:					; cursor keys: up, down, left and right are 72 to 75, and 240 to 243
+	PUSH HL
+	LD A, H
+	LD B, L
+	LD IY, 0BB27H		; KM SET TRANSLATE
+	CALL FWCALL
+	POP HL
+	INC L
+	INC H
+	LD A, H
+	CP 76
+	JR NZ, CPCINIT1
 	RET
 
 ; Call a firmware routine

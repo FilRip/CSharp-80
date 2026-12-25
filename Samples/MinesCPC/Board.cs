@@ -31,15 +31,15 @@ namespace Mines
         public void LayMines()
         {
             // Populate mines
-            var random = new LehmerRandom(Environment.TickCount);
-            var placed = 0;
+            LehmerRandom random = new(Environment.TickCount);
+            int placed = 0;
 
             while (placed < _mines)
             {
-                var x = random.Next(_columns - 2);
-                var y = random.Next(_rows - 2);
+                int x = random.Next(_columns - 2);
+                int y = random.Next(_rows - 2);
 
-                var tile = Get(x + 1, y + 1);
+                Square tile = Get(x + 1, y + 1);
 
                 if (!tile.Mined)
                 {
@@ -90,11 +90,11 @@ namespace Mines
 
         public void MoveMine(Square originalTile)
         {
-            for (var newBombY = 1; newBombY < _rows - 1; newBombY++)
+            for (int newBombY = 1; newBombY < _rows - 1; newBombY++)
             {
-                for (var newBombX = 1; newBombX < _columns - 1; newBombX++)
+                for (int newBombX = 1; newBombX < _columns - 1; newBombX++)
                 {
-                    var tile = Get(newBombX, newBombY);
+                    Square tile = Get(newBombX, newBombY);
                     if (!tile.Mined)
                     {
                         originalTile.Mined = false;

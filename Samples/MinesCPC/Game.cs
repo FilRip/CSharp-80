@@ -52,13 +52,27 @@ namespace Mines
 
                     switch (kc)
                     {
-                        case 10: cursorY = Math.Min(cursorY + 1, _rows - 2); break;
-                        case 91: cursorY = Math.Max(cursorY - 1, 1); break;
-                        case 9: cursorX = Math.Min(cursorX + 1, _columns - 2); break;
-                        case 8: cursorX = Math.Max(cursorX - 1, 1); break;
-                        case 81: playing = false; break;
-                        case 114: Reveal(cursorX, cursorY); break;
-                        case 102: Flag(cursorX, cursorY); break;
+                        case 10:
+                            cursorY = Math.Min(cursorY + 1, _rows - 2);
+                            break;
+                        case 91:
+                            cursorY = Math.Max(cursorY - 1, 1);
+                            break;
+                        case 9:
+                            cursorX = Math.Min(cursorX + 1, _columns - 2);
+                            break;
+                        case 8:
+                            cursorX = Math.Max(cursorX - 1, 1);
+                            break;
+                        case 81:
+                            playing = false;
+                            break;
+                        case 114:
+                            Reveal(cursorX, cursorY);
+                            break;
+                        case 102:
+                            Flag(cursorX, cursorY);
+                            break;
                     }
 
                     // Game over
@@ -138,10 +152,10 @@ namespace Mines
         {
             Console.Clear();
             Console.WriteLine(_mines);
-            for (var y = 1; y < _rows - 1; y++)
+            for (int y = 1; y < _rows - 1; y++)
             {
                 Console.Write("+ ");
-                for (var x = 1; x < _columns - 1; x++)
+                for (int x = 1; x < _columns - 1; x++)
                 {
                     Console.Write("  ");
                 }
@@ -158,7 +172,7 @@ namespace Mines
             {
                 for (int y = 1; y < _rows - 1; y++)
                 {
-                    var square = _board.Get(x, y);
+                    Square square = _board.Get(x, y);
                     if (square.Mined)
                     {
                         DisplayCell('*', square.X, square.Y);
@@ -169,7 +183,7 @@ namespace Mines
 
         private void Flag(int x, int y)
         {
-            var square = _board.Get(x, y);
+            Square square = _board.Get(x, y);
             square.Flagged = !square.Flagged;
 
             _flagged += square.Flagged ? 1 : -1;
@@ -185,7 +199,7 @@ namespace Mines
             if (x == 0 || y == 0 || x == (_columns - 1) || y == (_rows - 1))
                 return;
 
-            var square = _board.Get(x, y);
+            Square square = _board.Get(x, y);
             if (square.Revealed)
                 return;
 

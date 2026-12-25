@@ -23,38 +23,16 @@ SETRES:
 	POP BC
 	RET NC
 
-	; Spread the bits of the pen as for the leftmost pixel of a byte in mode 0,
-	; the other modes use the first ones of these bits
-	LD A, C
-	LD C, 0
-	RRCA
-	JR NC, SETRES1
-	SET 7, C
-SETRES1:
-	RRCA
-	JR NC, SETRES2
-	SET 3, C
-SETRES2:
-	RRCA
-	JR NC, SETRES3
-	SET 5, C
-SETRES3:
-	RRCA
-	JR NC, SETRES4
-	SET 1, C
-SETRES4:
-	LD A, C
-	AND D
-	LD C, A		; C = colour of the leftmost pixel, D = its mask
+	CALL PIXPEN		; C = colour of the leftmost pixel, D = its mask
 
 	INC E
-	JR SETRES6
-SETRES5:
+	JR SETRES2
+SETRES1:
 	SRL D
 	SRL C
-SETRES6:
+SETRES2:
 	DEC E
-	JR NZ, SETRES5
+	JR NZ, SETRES1
 
 	LD A, D
 	CPL

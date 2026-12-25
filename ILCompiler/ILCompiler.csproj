@@ -21,7 +21,11 @@
   <ItemGroup>	  
     <None Remove="Runtime\AmstradCPC\beep.asm" />
     <None Remove="Runtime\AmstradCPC\cls.asm" />
+    <None Remove="Runtime\AmstradCPC\encodesprite.asm" />
+    <None Remove="Runtime\AmstradCPC\fillrect.asm" />
     <None Remove="Runtime\AmstradCPC\firmware.asm" />
+    <None Remove="Runtime\AmstradCPC\spritecollide.asm" />
+    <None Remove="Runtime\AmstradCPC\sprites.asm" />
     <None Remove="Runtime\AmstradCPC\fwregs.asm" />
     <None Remove="Runtime\AmstradCPC\fwregsptr.asm" />
     <None Remove="Runtime\AmstradCPC\getres.asm" />
@@ -30,6 +34,7 @@
     <None Remove="Runtime\AmstradCPC\keyavail.asm" />
     <None Remove="Runtime\AmstradCPC\printchr.asm" />
     <None Remove="Runtime\AmstradCPC\readline.asm" />
+    <None Remove="Runtime\AmstradCPC\screenshow.asm" />
     <None Remove="Runtime\AmstradCPC\setres.asm" />
     <None Remove="Runtime\AmstradCPC\setxy.asm" />
     <None Remove="Runtime\AmstradCPC\ticks.asm" />
@@ -211,7 +216,11 @@
     <EmbeddedResource Include="Runtime\ZXSpectrum\write.asm" />
     <EmbeddedResource Include="Runtime\AmstradCPC\beep.asm" />
     <EmbeddedResource Include="Runtime\AmstradCPC\cls.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\encodesprite.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\fillrect.asm" />
     <EmbeddedResource Include="Runtime\AmstradCPC\firmware.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\spritecollide.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\sprites.asm" />
     <EmbeddedResource Include="Runtime\AmstradCPC\fwregs.asm" />
     <EmbeddedResource Include="Runtime\AmstradCPC\fwregsptr.asm" />
     <EmbeddedResource Include="Runtime\AmstradCPC\getres.asm" />
@@ -220,6 +229,7 @@
     <EmbeddedResource Include="Runtime\AmstradCPC\keyavail.asm" />
     <EmbeddedResource Include="Runtime\AmstradCPC\printchr.asm" />
     <EmbeddedResource Include="Runtime\AmstradCPC\readline.asm" />
+    <EmbeddedResource Include="Runtime\AmstradCPC\screenshow.asm" />
     <EmbeddedResource Include="Runtime\AmstradCPC\setres.asm" />
     <EmbeddedResource Include="Runtime\AmstradCPC\setxy.asm" />
     <EmbeddedResource Include="Runtime\AmstradCPC\ticks.asm" />

@@ -24,6 +24,36 @@ namespace Amstrad
         [DllImport(Libraries.Runtime, EntryPoint = "GETRES")]
         private static extern int GetRes(int x, int y);
 
+        [DllImport(Libraries.Runtime, EntryPoint = "SCREENSET")]
+        private static extern void ScreenSet(ushort address, ushort bytesPerLine, ushort height);
+
+        [DllImport(Libraries.Runtime, EntryPoint = "SCREENSHOW")]
+        private static extern void ScreenShow(ushort address, ushort bytesPerLine, ushort height);
+
+        [DllImport(Libraries.Runtime, EntryPoint = "SCREENRESERVE")]
+        private static extern bool ScreenReserve();
+
+        [DllImport(Libraries.Runtime, EntryPoint = "FILLRECT")]
+        private static extern void FillRect(ushort x, ushort y, ushort lastX, ushort height, ushort pen);
+
+        [DllImport(Libraries.Runtime, EntryPoint = "SPRITEDEF")]
+        private static extern void SpriteDef(ushort number, ushort address, ushort width, ushort height);
+
+        [DllImport(Libraries.Runtime, EntryPoint = "SPRITEDRAW")]
+        private static extern void SpriteDraw(ushort number, ushort x, ushort y, ushort transparent);
+
+        [DllImport(Libraries.Runtime, EntryPoint = "SPRITEDRAWAT")]
+        private static extern void SpriteDrawAt(ushort width, ushort height, ushort x, ushort y, ushort address, ushort transparent);
+
+        [DllImport(Libraries.Runtime, EntryPoint = "SPRITEGRAB")]
+        private static extern void SpriteGrab(ushort number, ushort x, ushort y);
+
+        [DllImport(Libraries.Runtime, EntryPoint = "SPRITECOLLIDE")]
+        private static extern bool SpriteCollide(ushort number1, ushort x1, ushort y1, ushort number2, ushort x2, ushort y2, ushort pixels);
+
+        [DllImport(Libraries.Runtime, EntryPoint = "ENCODESPRITE")]
+        private static extern void EncodeSprite(ushort characters, ushort count, ushort width, ushort data);
+
         // Call a routine that only needs A
         private static uint Firmware(ushort address, int a) => Firmware(address, (ushort)(a << 8), 0, 0, 0);
 
@@ -32,12 +62,78 @@ namespace Amstrad
 
         #region Screen
 
-        public const int ScreenHeight = 200;
+        private const int StandardBytesPerLine = 80;
+        private const int StandardHeight = 200;
+
+        // Size given to SetScreen, or 0
+        private static int _bytesPerLine;
+        private static int _height;
 
         /// <summary>
-        /// Width of the screen in pixels: 160, 320 or 640
+        /// Width of the screen in pixels: 160, 320 or 640 depending on the mode, unless changed by SetScreen
         /// </summary>
-        public static int ScreenWidth => 160 << Mode;
+        public static int ScreenWidth => (_bytesPerLine == 0 ? StandardBytesPerLine : _bytesPerLine) << (Mode + 1);
+
+        /// <summary>
+        /// Height of the screen in pixels: 200, unless changed by SetScreen
+        /// </summary>
+        public static int ScreenHeight => _height == 0 ? StandardHeight : _height;
+
+        /// <summary>
+        /// Choose the screen used by graphics and sprites, and optionally display it
+        /// </summary>
+        /// <param name="address">C000h by default. 4000h can also be used if the program ends before it, new objects are then created after this screen.</param>
+        /// <param name="width">In pixels of the current mode, 0 for the standard width</param>
+        /// <param name="height">In pixels, a multiple of 8, 0 for the standard height</param>
+        /// <param name="recreate">
+        /// true to display this screen, by programming the CRTC with its address and size.
+        /// false to draw without displaying, for example to prepare the next image.
+        /// </param>
+        /// <remarks>
+        /// The Console always uses the displayed screen and needs the standard width.
+        /// </remarks>
+        public static void SetScreen(ushort address = 0xC000, int width = 0, int height = 0, bool recreate = true)
+        {
+            int shift = Mode + 1;
+            if (width == 0) width = StandardBytesPerLine << shift;
+            int bytesPerLine = width >> shift;
+            if (height == 0) height = StandardHeight;
+
+            // The CRTC displays pairs of bytes and rows of 8 lines, in a bank of 16 KB.
+            // Only 2 banks can be used: the first one has the program and the third one the firmware.
+            if (bytesPerLine < 2 || bytesPerLine > 100 || (width & ((2 << shift) - 1)) != 0
+                || height < 8 || height > 272 || (height & 7) != 0
+                || bytesPerLine * (height >> 3) > 2048
+                || (address & 0x3801) != 0 || (address & 0x4000) == 0)
+            {
+                throw new ArgumentException("Invalid screen");
+            }
+
+            if (address < 0x8000 && !ScreenReserve())
+            {
+                throw new InvalidOperationException("The program uses the memory of this screen");
+            }
+
+            _bytesPerLine = bytesPerLine;
+            _height = height;
+
+            if (recreate)
+            {
+                ScreenShow(address, (ushort)bytesPerLine, (ushort)height);
+            }
+
+            // The address of a displayed screen comes from the firmware, as it changes with scrolling
+            ScreenSet(recreate ? (ushort)0 : address, (ushort)bytesPerLine, (ushort)height);
+        }
+
+        /// <summary>
+        /// Write to a register of the CRTC, the video controller
+        /// </summary>
+        public static void SetCrtc(int register, int value)
+        {
+            PortOut(0xBC00, (ushort)register);
+            PortOut(0xBD00, (ushort)value);
+        }
 
         /// <summary>
         /// Number of characters per line: 20, 40 or 80
@@ -115,24 +211,120 @@ namespace Amstrad
         /// </summary>
         public static void FillRectangle(int x, int y, int width, int height, int pen)
         {
-            var right = x + width;
-            var bottom = y + height;
-            var screenWidth = ScreenWidth;
+            int right = x + width;
+            int bottom = y + height;
+            int screenWidth = ScreenWidth;
+            int screenHeight = ScreenHeight;
 
             if (x < 0) x = 0;
             if (y < 0) y = 0;
             if (right > screenWidth) right = screenWidth;
-            if (bottom > ScreenHeight) bottom = ScreenHeight;
-            if (x >= right) return;
+            if (bottom > screenHeight) bottom = screenHeight;
+            if (x >= right || y >= bottom) return;
 
-            var af = (ushort)(EncodePen(pen) << 8);
-            var start = (ushort)x;
-            var end = (ushort)(right - 1);
-            for (; y < bottom; y++)
+            FillRect((ushort)x, (ushort)y, (ushort)(right - 1), (ushort)(bottom - y), (ushort)pen);
+        }
+
+        #endregion
+
+        #region Sprites
+
+        /// <summary>
+        /// Sprites are numbered from 0 to 63
+        /// </summary>
+        public const int MaxSprites = 64;
+
+        /// <summary>
+        /// Draw a sprite. The parts out of the screen are not drawn.
+        /// It is quicker when x is a multiple of the number of pixels of a byte: 2, 4 or 8 in modes 0, 1 and 2.
+        /// </summary>
+        /// <param name="width">In pixels, rounded up to a whole number of bytes</param>
+        /// <param name="height">In pixels</param>
+        /// <param name="x">Position of the left of the sprite, can be negative</param>
+        /// <param name="y">Position of the top of the sprite, can be negative</param>
+        /// <param name="address">Pixels as in the video memory, line by line</param>
+        /// <param name="transparent">Do not draw the pixels of pen 0. Quicker when false.</param>
+        public static void DrawSprite(int width, int height, int x, int y, ushort address, bool transparent = true) =>
+            SpriteDrawAt((ushort)width, (ushort)height, (ushort)x, (ushort)y, address, transparent ? (ushort)1 : (ushort)0);
+
+        /// <summary>
+        /// Draw a sprite given to DefineSprite
+        /// </summary>
+        public static void DrawSprite(int number, int x, int y, bool transparent = true) =>
+            SpriteDraw((ushort)number, (ushort)x, (ushort)y, transparent ? (ushort)1 : (ushort)0);
+
+        /// <summary>
+        /// Define a sprite, to draw it with its number
+        /// </summary>
+        /// <param name="address">Pixels as in the video memory, line by line. They are not copied.</param>
+        /// <param name="width">In pixels, rounded up to a whole number of bytes</param>
+        /// <param name="height">In pixels</param>
+        /// <param name="number">0 to 63</param>
+        public static void DefineSprite(ushort address, int width, int height, int number)
+        {
+            if (number < 0 || number >= MaxSprites)
             {
-                // Lines start from the bottom for the firmware
-                Firmware(0xBC5F, af, end, start, (ushort)(ScreenHeight - 1 - y));   // SCR HORIZONTAL
+                throw new ArgumentException("Invalid sprite number");
             }
+            SpriteDef((ushort)number, address, (ushort)width, (ushort)height);
+        }
+
+        /// <summary>
+        /// Define a sprite whose pixels are in an array
+        /// </summary>
+        public static void DefineSprite(byte[] data, int width, int height, int number)
+        {
+            fixed (byte* address = data)
+            {
+                // Objects never move, so this address remains valid
+                DefineSprite((ushort)address, width, height, number);
+            }
+        }
+
+        /// <summary>
+        /// Copy a part of the screen into the data of a sprite, for example to restore the background later
+        /// </summary>
+        public static void GrabSprite(int number, int x, int y) => SpriteGrab((ushort)number, (ushort)x, (ushort)y);
+
+        /// <summary>
+        /// Do two sprites touch each other? The screen is not used, so they can be drawn before or after.
+        /// </summary>
+        /// <param name="number1">Number of the first sprite, given to DefineSprite</param>
+        /// <param name="x1">Position of the first sprite, as given to DrawSprite</param>
+        /// <param name="y1">Position of the first sprite, as given to DrawSprite</param>
+        /// <param name="number2">Number of the second sprite, can be the same</param>
+        /// <param name="x2">Position of the second sprite</param>
+        /// <param name="y2">Position of the second sprite</param>
+        /// <param name="pixels">
+        /// true if visible pixels must touch, the ones of pen 0 are ignored.
+        /// false to compare only the rectangles, which is quicker when they overlap.
+        /// </param>
+        public static bool SpritesCollide(int number1, int x1, int y1, int number2, int x2, int y2, bool pixels = true) =>
+            SpriteCollide((ushort)number1, (ushort)x1, (ushort)y1, (ushort)number2, (ushort)x2, (ushort)y2, pixels ? (ushort)1 : (ushort)0);
+
+        /// <summary>
+        /// Number of bytes of a sprite in the current mode
+        /// </summary>
+        public static int GetSpriteSize(int width, int height)
+        {
+            int shift = Mode + 1;
+            return ((width + (1 << shift) - 1) >> shift) * height;
+        }
+
+        /// <summary>
+        /// Convert a drawing to the data of a sprite, for the current mode
+        /// </summary>
+        /// <param name="width">In pixels</param>
+        /// <param name="pixels">Pen of each pixel, line by line: 0 to 9, A to F, any other character for pen 0</param>
+        public static byte[] EncodeSprite(int width, string pixels)
+        {
+            byte[] data = new byte[GetSpriteSize(width, pixels.Length / width)];
+            fixed (char* characters = pixels)
+            fixed (byte* address = data)
+            {
+                EncodeSprite((ushort)characters, (ushort)(data.Length == 0 ? 0 : pixels.Length), (ushort)width, (ushort)address);
+            }
+            return data;
         }
 
         #endregion
@@ -179,7 +371,7 @@ namespace Amstrad
                 Firmware(0xBBAB, 0, 0, FirstDefinableCharacter, MatrixTable);   // TXT SET M TABLE
             }
 
-            var matrix = (byte*)(MatrixTable + ((character - FirstDefinableCharacter) * 8));
+            byte* matrix = (byte*)(MatrixTable + ((character - FirstDefinableCharacter) * 8));
             matrix[0] = row0;
             matrix[1] = row1;
             matrix[2] = row2;
@@ -214,9 +406,8 @@ namespace Amstrad
         /// </summary>
         public static void ClearKeys()
         {
-            while (Console.KeyAvailable)
+            while ((Firmware(0xBB09, 0) & 1) != 0)      // KM READ CHAR
             {
-                Console.ReadKey(true);
             }
         }
 
@@ -299,7 +490,7 @@ namespace Amstrad
             get
             {
                 // KL PROBE ROM returns the version of BASIC in H
-                var version = Firmware(0xB915, 0) >> 24;
+                uint version = Firmware(0xB915, 0) >> 24;
                 return version == 0 ? 464 : version == 1 ? 664 : 6128;
             }
         }

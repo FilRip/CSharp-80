@@ -64,14 +64,22 @@ namespace Snake
         public unsafe bool Update()
         {
             // Workout where new head of snake will go
-            var newHeadX = HeadX;
-            var newHeadY = HeadY;
+            int newHeadX = HeadX;
+            int newHeadY = HeadY;
             switch (_direction)
             {
-                case Direction.Left: newHeadX--; break;
-                case Direction.Right: newHeadX++; break;
-                case Direction.Up: newHeadY--; break;
-                case Direction.Down: newHeadY++; break;
+                case Direction.Left:
+                    newHeadX--;
+                    break;
+                case Direction.Right:
+                    newHeadX++;
+                    break;
+                case Direction.Up:
+                    newHeadY--;
+                    break;
+                case Direction.Down:
+                    newHeadY++;
+                    break;
             }
 
             newHeadX = GraphicHelper.WrapAround(newHeadX, GraphicHelper.MaxX);

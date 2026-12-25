@@ -47,7 +47,7 @@ What is supported
 Class | Notes
 ----- | -----
 `Console` | 40 x 25 characters in mode 1, which is the default mode. Other control codes than `\n` are sent as is to the firmware
-`Console.ReadKey` | Waits for a key. Cursor keys, DEL (`Backspace`), ESC and CLR have a `ConsoleKey`
+`Console.ReadKey` | Waits for a key. Cursor keys (and the directions of the first joystick), DEL (`Backspace`), ESC and CLR have a `ConsoleKey`
 `Console.Beep` | Channel A of the sound chip, returns at the end of the tone
 `Graphics` | In mode 1, 320 x 200 pixels, 4 colors: `Black` (the blue background), `White` (the yellow text), `Cyan` and `Red`
 `Environment.TickCount`, `Thread.Sleep` | Accurate to 1/300 s
@@ -75,6 +75,8 @@ Members | Use
 `WaitVSync` | Wait for the next frame
 `Scroll` | Scroll the whole screen by a line of characters
 `SetPixel`, `GetPixel`, `FillRectangle` | Graphics with pens instead of `Color`. The methods of `Graphics` also work in all modes
+`DefineSprite`, `DrawSprite`, `GrabSprite`, `EncodeSprite`, `SpritesCollide` | Sprites, see below
+`SetScreen`, `SetCrtc` | Address and size of the screen, see below
 `SetPen`, `SetPaper`, `SetTransparent`, `SetWindow` | Text of the `Console`
 `DefineCharacter` | Change the shape of the characters 240 to 255
 `IsKeyDown`, `ClearKeys`, `Joystick1`, `Joystick2` | State of the keys and joysticks at this moment
@@ -85,6 +87,50 @@ Members | Use
 `IsKeyDown` does not remove the key from the ones that `Console.ReadKey` returns, use `ClearKeys` before it.
 
 See the [DemoCPC](../Samples/DemoCPC/Program.cs) sample.
+
+### Sprites
+
+```csharp
+// The same drawing at any address, then with a number
+Cpc.DrawSprite(16, 16, x, y, address);
+Cpc.DefineSprite(address, 16, 16, 0);
+Cpc.DrawSprite(0, x, y);
+```
+
+- The data of a sprite are the bytes of the video memory for the current mode, line by line from the top, without the usual interlacing of the CPC.
+- They can be anywhere in memory, or in an array of bytes. `EncodeSprite` creates this array from a drawing made of characters.
+- Pixels of pen 0 are transparent, unless the last argument of `DrawSprite` is false.
+- Positions are in pixels, and the parts out of the screen are not drawn.
+- It is about twice as fast when x is a multiple of 2, 4 or 8 in modes 0, 1 and 2.
+- To move a sprite over a background, copy what is under it with `GrabSprite` before drawing it, and draw this copy to erase it.
+
+`SpritesCollide` tells if two sprites touch each other at the given positions:
+
+```csharp
+if (Cpc.SpritesCollide(ship, shipX, shipY, ball, ballX, ballY))
+{
+    // At least one visible pixel of the ship is at the same place as one of the ball
+}
+```
+
+Transparent pixels are ignored. Add a last argument `false` to compare only the rectangles of the sprites.
+
+See the [SpritesCPC](../Samples/SpritesCPC/Program.cs) sample.
+
+### Address and size of the screen
+
+```csharp
+Cpc.SetScreen(0xC000, 256, 256);            // Display a screen of 256 x 256 pixels
+Cpc.SetScreen(0x4000, recreate: false);     // Draw on another screen, without displaying it
+Cpc.SetScreen(0x4000);                      // Display it
+Cpc.SetScreen();                            // Back to the standard screen
+```
+
+- When `recreate` is true, the CRTC is programmed to display the screen. Otherwise only the drawings are changed.
+- All graphics and sprites use this screen. The `Console` always uses the displayed one and needs the standard width.
+- A screen is in the bank C000 or 4000 and has at most 16 KB, which excludes full overscan.
+- Drawing on a screen while the other one is displayed avoids flicker, but the program must end below 4000 (16 KB). The first use of this screen has to be at the start of the program: new objects are then created from 8000.
+- The content of the screen is not erased, use `FillRectangle`.
 
 Memory
 ------

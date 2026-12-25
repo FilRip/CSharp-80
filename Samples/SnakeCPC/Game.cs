@@ -29,8 +29,8 @@ namespace Snake
         {
             const int MAX_LENGTH = 80;
 
-            var snakeXs = stackalloc int[MAX_LENGTH];
-            var snakeYs = stackalloc int[MAX_LENGTH];
+            int* snakeXs = stackalloc int[MAX_LENGTH];
+            int* snakeYs = stackalloc int[MAX_LENGTH];
 
             // Initialise Xs & Ys to -1
             for (int i = 0; i < MAX_LENGTH; i++)
@@ -41,17 +41,17 @@ namespace Snake
 
             const int bits = 128 * (GraphicHelper.MaxY + 1); // Use bottom line to show score
             const int boardSize = (bits) / 32;
-            var board = stackalloc int[boardSize];
+            int* board = stackalloc int[boardSize];
 
             for (int i = 0; i < boardSize; i++)
             {
                 board[i] = 0;
             }
 
-            var startX = GraphicHelper.WrapAround((byte)_random.Next(), GraphicHelper.MaxX);
-            var startY = GraphicHelper.WrapAround((byte)_random.Next(), GraphicHelper.MaxY);
+            int startX = GraphicHelper.WrapAround((byte)_random.Next(), GraphicHelper.MaxX);
+            int startY = GraphicHelper.WrapAround((byte)_random.Next(), GraphicHelper.MaxY);
 
-            var s = new Snake(startX, startY, snakeXs, snakeYs, board, MAX_LENGTH, (Direction)(_random.Next() % 4));
+            Snake s = new(startX, startY, snakeXs, snakeYs, board, MAX_LENGTH, (Direction)(_random.Next() % 4));
 
             MakeFood(s, out int foodX, out int foodY);
             SetPixel(foodX, foodY, Color.White);
@@ -87,8 +87,8 @@ namespace Snake
                     }
                 }
 
-                var oldTailX = s.TailX;
-                var oldTailY = s.TailY;
+                int oldTailX = s.TailX;
+                int oldTailY = s.TailY;
 
                 if (!s.Update())
                 {
@@ -167,7 +167,7 @@ namespace Snake
 
             while (true)
             {
-                Game g = new Game((uint)Environment.TickCount);
+                Game g = new((uint)Environment.TickCount);
                 Result result = g.Run();
 
                 if (result == Result.Quit)

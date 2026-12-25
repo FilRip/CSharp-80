@@ -1,0 +1,111 @@
+; Fill a rectangle, that must be inside the screen
+; Arguments: x, y, last x, height, pen
+FILLRECT:
+	POP HL
+	LD (FILLRET), HL	; return address
+
+	POP BC				; A = byte with all pixels of the pen
+	CALL PIXLEFT
+	LD D, A
+	CALL PIXPEN
+	CALL PIXCOUNT
+	LD B, A
+	XOR A
+FILLRECT1:
+	OR C
+	SRL C
+	DJNZ FILLRECT1
+	LD (FILLBYTE), A
+
+	POP HL
+	LD (FILLHEIGHT), HL
+
+	POP HL				; Last byte and its mask
+	CALL PIXCOL
+	LD A, L
+	LD (FILLCOUNT), A
+	LD A, C
+	INC A
+	CALL PIXMASK
+	CPL
+	LD (FILLRIGHT), A
+
+	POP DE
+	CALL FIRSTLINE
+
+	POP HL				; First byte and its mask
+	CALL PIXCOL
+	LD A, L
+	LD (FILLCOLUMN), A
+	LD B, A
+	LD A, C
+	CALL PIXMASK
+	LD (FILLLEFT), A
+
+	LD A, (FILLCOUNT)
+	SUB B
+	LD (FILLCOUNT), A	; Number of bytes after the first one
+	JR NZ, FILLRECT2
+	LD A, (FILLRIGHT)	; Only one byte
+	LD B, A
+	LD A, (FILLLEFT)
+	AND B
+	LD (FILLLEFT), A
+
+FILLRECT2:
+	LD A, (FILLCOLUMN)
+	CALL LINEADDR
+	LD A, (FILLLEFT)
+	CALL FILLMASKED
+
+	LD A, (FILLCOUNT)
+	OR A
+	JR Z, FILLRECT5
+	LD B, A
+	LD A, (FILLBYTE)
+	LD C, A
+	JR FILLRECT4
+FILLRECT3:
+	LD A, C
+	LD (DE), A
+FILLRECT4:
+	INC E
+	CALL Z, NEXTBLOCK
+	DJNZ FILLRECT3
+	LD A, (FILLRIGHT)
+	CALL FILLMASKED
+
+FILLRECT5:
+	CALL NEXTLINE
+	LD HL, (FILLHEIGHT)
+	DEC HL
+	LD (FILLHEIGHT), HL
+	LD A, H
+	OR L
+	JR NZ, FILLRECT2
+
+	LD HL, (FILLRET)
+	JP (HL)
+
+; Write the pixels in A
+FILLMASKED:
+	LD L, A
+	LD A, (FILLBYTE)
+	AND L
+	LD H, A
+	LD A, L
+	CPL
+	LD L, A
+	LD A, (DE)
+	AND L
+	OR H
+	LD (DE), A
+	RET
+
+FILLRET:	DW 0
+FILLHEIGHT:	DW 0
+FILLBYTE:	DB 0
+FILLCOLUMN:	DB 0
+FILLCOUNT:	DB 0
+FILLLEFT:	DB 0
+FILLRIGHT:	DB 0

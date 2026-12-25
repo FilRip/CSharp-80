@@ -25,7 +25,7 @@
 
   <Target Name="BuildCSharp80" BeforeTargets="ResolveAssemblyReferences" Condition="'$(DesignTimeBuild)' != 'true'">
     <PropertyGroup>
-      <CoreLibProperties>TargetPlatform=AmstradCPC;RuntimeIdentifier=z80-amstradcpc;BuildAllRids=false;IsInnerBuild=true;GeneratePackageOnBuild=false;OutputPath=bin\z80-amstradcpc\$(Configuration)\</CoreLibProperties>
+      <CoreLibProperties>TargetPlatform=AmstradCPC;RuntimeIdentifier=z80-amstradcpc;BuildAllRids=false;IsInnerBuild=true;GeneratePackageOnBuild=false;Optimize=true;OutputPath=bin\z80-amstradcpc\$(Configuration)\</CoreLibProperties>
     </PropertyGroup>
     <!-- The additional property makes the build see the files created by the restore -->
     <MSBuild Projects="$(ILCompilerProject)" Targets="Restore" Properties="Configuration=$(Configuration);ForRestore=true" />
